@@ -15,6 +15,7 @@ module Minitest
     getter seed : UInt32
     property? junit : String?
     property? color : Bool = Colorize.enabled?
+    property? fail_fast : Bool
 
     def initialize
       @chaos = false
@@ -25,6 +26,7 @@ module Minitest
                    1
                  {% end %}
       @seed = ENV["SEED"]?.try(&.to_u32) || Random.rand(0_u32..0xFFFF_u32)
+      @fail_fast = false
     end
 
     def pattern=(pattern : String)
@@ -49,6 +51,10 @@ module Minitest
 
       if chaos?
         io << " --chaos"
+      end
+
+      if fail_fast?
+        io << " --fail_fast"
       end
 
       io << " --parallel "
@@ -107,6 +113,10 @@ module Minitest
       opts.on("-n PATTERN", "--name PATTERN", "Filter run on /pattern/ or string.") do |pattern|
         options.pattern = pattern
       end
+
+      opts.on("--fail-fast", "Stop running tests after first failure.") do
+        options.fail_fast = true
+      end
     end
   end
 
@@ -147,6 +157,11 @@ module Minitest
     randomize_and_run_tests(channel)
     wg.wait
 
+    if options.fail_fast? && !reporter.passed?
+      reporter.report
+      return reporter.passed?
+    end
+
     reporter.report
     reporter.passed?
   ensure
@@ -165,6 +180,11 @@ module Minitest
       in Runnable::Data
         suite, name, proc = value
         suite.new(reporter).run_one(name, proc)
+      end
+
+      if options.fail_fast? && !reporter.passed?
+        channel.close
+        break
       end
     end
   end
@@ -189,6 +209,8 @@ module Minitest
     end
 
     channel.close
+  rescue Channel::ClosedError
+    # Handle fail fast
   end
 
   def self.after_run : Array(Proc(Nil))
