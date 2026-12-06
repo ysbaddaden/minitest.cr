@@ -157,11 +157,6 @@ module Minitest
     randomize_and_run_tests(channel)
     wg.wait
 
-    if options.fail_fast? && !reporter.passed?
-      reporter.report
-      return reporter.passed?
-    end
-
     reporter.report
     reporter.passed?
   ensure
