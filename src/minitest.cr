@@ -54,7 +54,7 @@ module Minitest
       end
 
       if fail_fast?
-        io << " --fail_fast"
+        io << " --fail-fast"
       end
 
       io << " --parallel "
