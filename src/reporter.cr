@@ -108,7 +108,7 @@ module Minitest
       @errors = 0
       @skips = 0
       @start_time = uninitialized Time::Instant # avoid nilable
-      @total_time = uninitialized Time::Span # avoid nilable
+      @total_time = uninitialized Time::Span    # avoid nilable
     end
 
     def start : Nil
