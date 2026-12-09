@@ -107,12 +107,12 @@ module Minitest
       @failures = 0
       @errors = 0
       @skips = 0
-      @start_time = uninitialized Time::Span # avoid nilable
+      @start_time = uninitialized Time::Instant # avoid nilable
       @total_time = uninitialized Time::Span # avoid nilable
     end
 
     def start : Nil
-      @start_time = Time.monotonic
+      @start_time = Time.instant
     end
 
     def record(result) : Nil
@@ -126,7 +126,7 @@ module Minitest
     end
 
     def report : Nil
-      @total_time = Time.monotonic - start_time
+      @total_time = Time.instant - start_time
       @failures = results.count(&.failures.first?.is_a?(Assertion))
       @errors = results.count(&.failures.first?.is_a?(UnexpectedError))
       @skips = results.count(&.failures.first?.is_a?(Skip))
