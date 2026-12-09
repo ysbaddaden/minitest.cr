@@ -55,7 +55,7 @@ class FailFastTest < Minitest::Test
   def test_stops_after_first_failures_with_parallel_workers
     stdout = execute("--fail-fast", "--parallel", WORKERS.to_s, "--seed", "12345", pass: false)
 
-    assert_match "--fail_fast", stdout
+    assert_match "--fail-fast", stdout
     assert_match "--parallel #{WORKERS}", stdout
 
     count = summary_test_count(stdout)
